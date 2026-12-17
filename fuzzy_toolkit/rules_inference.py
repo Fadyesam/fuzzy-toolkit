@@ -62,27 +62,14 @@ def gmt(muB_prime, R):
             or muB_prime.size != R.shape[1]):
         raise ValueError("B' must match the number of columns in R.")
     return np.max(np.minimum(muB_prime[None, :], R), axis=1)
-
-
-
-
-
-
-
-
-
-import numpy as np
-
+#------------------------------------------------------------------------------------------------------------------------------
 __all__ = [
-    "fuzzy_not",
-    "fuzzy_and",
-    "fuzzy_or",
-    "fuzzy_implication",
-    "fuzzy_equality",
-    "mamdani",
-    "larsen",
-    "bounded_product",
-    "drastic_product",
+    "fuzzy_not", "fuzzy_and", "fuzzy_or",
+    "fuzzy_implication", "fuzzy_equality",
+    "mamdani", "larsen", "bounded_product",
+    "drastic_product", "zadeh_arithmetic",
+    "zadeh_maxmin", "boolean_fuzzy", "goguen",
+    "rule_relation", "gmp", "gmt",
 ]
 
 
@@ -126,12 +113,9 @@ def fuzzy_implication(p, q):
 
 
 def fuzzy_equality(p, q):
-    """Fuzzy equality: min(max(1 - p, q), max(1 - q, p))."""
+    """Fuzzy equality: 1 - abs(p - q)."""
     a, b = _to_pair(p, q)
-    return np.asarray(
-        np.minimum(np.maximum(1.0 - a, b), np.maximum(1.0 - b, a)),
-        dtype=np.float64,
-    )
+    return np.asarray(1.0 - np.abs(a - b), dtype=np.float64)
 
 
 # --- T-norms ---
