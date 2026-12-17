@@ -62,3 +62,100 @@ def gmt(muB_prime, R):
             or muB_prime.size != R.shape[1]):
         raise ValueError("B' must match the number of columns in R.")
     return np.max(np.minimum(muB_prime[None, :], R), axis=1)
+
+
+
+
+
+
+
+
+
+import numpy as np
+
+__all__ = [
+    "fuzzy_not",
+    "fuzzy_and",
+    "fuzzy_or",
+    "fuzzy_implication",
+    "fuzzy_equality",
+    "mamdani",
+    "larsen",
+    "bounded_product",
+    "drastic_product",
+]
+
+
+def _to_arr(x):
+    return np.asarray(x, dtype=np.float64)
+
+
+def _to_pair(a, b):
+    arr_a = _to_arr(a)
+    arr_b = _to_arr(b)
+    try:
+        np.broadcast_shapes(arr_a.shape, arr_b.shape)
+    except ValueError as exc:
+        raise ValueError(f"shape mismatch: {arr_a.shape} vs {arr_b.shape}") from exc
+    return arr_a, arr_b
+
+
+# --- Fuzzy connectives ---
+
+def fuzzy_not(p):
+    """Fuzzy negation: 1 - p."""
+    return np.asarray(1.0 - _to_arr(p), dtype=np.float64)
+
+
+def fuzzy_and(p, q):
+    """Fuzzy conjunction: min(p, q)."""
+    a, b = _to_pair(p, q)
+    return np.asarray(np.minimum(a, b), dtype=np.float64)
+
+
+def fuzzy_or(p, q):
+    """Fuzzy disjunction: max(p, q)."""
+    a, b = _to_pair(p, q)
+    return np.asarray(np.maximum(a, b), dtype=np.float64)
+
+
+def fuzzy_implication(p, q):
+    """Fuzzy implication: max(1 - p, q)."""
+    a, b = _to_pair(p, q)
+    return np.asarray(np.maximum(1.0 - a, b), dtype=np.float64)
+
+
+def fuzzy_equality(p, q):
+    """Fuzzy equality: min(max(1 - p, q), max(1 - q, p))."""
+    a, b = _to_pair(p, q)
+    return np.asarray(
+        np.minimum(np.maximum(1.0 - a, b), np.maximum(1.0 - b, a)),
+        dtype=np.float64,
+    )
+
+
+# --- T-norms ---
+
+def mamdani(a, b):
+    """Mamdani T-norm: min(a, b)."""
+    x, y = _to_pair(a, b)
+    return np.asarray(np.minimum(x, y), dtype=np.float64)
+
+
+def larsen(a, b):
+    """Larsen T-norm: a * b."""
+    x, y = _to_pair(a, b)
+    return np.asarray(x * y, dtype=np.float64)
+
+
+def bounded_product(a, b):
+    """Bounded product T-norm: max(0, a + b - 1)."""
+    x, y = _to_pair(a, b)
+    return np.asarray(np.maximum(0.0, x + y - 1.0), dtype=np.float64)
+
+
+def drastic_product(a, b):
+    """Drastic product T-norm: a if b == 1, b if a == 1, else 0."""
+    x, y = _to_pair(a, b)
+    out = np.where(y == 1.0, x, np.where(x == 1.0, y, 0.0))
+    return np.asarray(out, dtype=np.float64)
