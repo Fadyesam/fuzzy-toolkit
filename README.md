@@ -6,11 +6,22 @@ Covers membership functions, fuzzy set operations, fuzzy relations, fuzzy rules,
 
 ---
 
+## Requirements & Setup
+
+- Python 3.8+
+- `numpy`
+
+```bash
+pip install numpy
+```
+
+---
+
 ## Project Structure
 
-```
+```text
 fuzzy_toolkit/
-├── __init__.py
+├── __init__.py            (Integration Lead — Unified package exports)
 ├── membership.py          (Team 1 — Section 1: Membership Functions)
 ├── logic_relations.py     (Team 2 — Section 2: Logic & Relations)
 ├── set_properties.py      (Team 3 — Section 3: Fuzzy Set Properties)
@@ -18,10 +29,10 @@ fuzzy_toolkit/
 ├── relations.py           (Team 5 — Section 5: Fuzzy Relations)
 ├── rules_inference.py     (Team 6 — Section 6: Rules & Inference)
 └── tests/
-    └── test_all.py        (Integration Lead)
+    └── test_all.py        (Integration Lead — Integration & Unit Tests)
 ```
 
-**Golden rule:** every function that takes or returns membership values must use `numpy.ndarray`, never a plain Python `list`, so all modules interoperate cleanly.
+**Golden rule:** every function that takes or returns membership values uses `numpy.ndarray`, never a plain Python `list`, so all modules interoperate cleanly.
 
 ---
 
@@ -33,13 +44,13 @@ fuzzy_toolkit/
 | Team 2 | `logic_relations.py` | Ali Mahmoud Seddik Ahmed, Fady Melad Zarif Awad |
 | Team 3 | `set_properties.py` | Mohamed Raafat Mohamedein Mohamed |
 | Team 4 | `operations.py` | Mohamed Ali Nasary Hassan, Mohamed Mahmoud Abdelmonem Mohamed |
-| Team 5 | `relations.py` | Mohamed Mohy Ibrahim Mohamed |
+| Team 5 | `relations.py` | Moaz Farag Abdelhamid Ali |
 | Team 6 | `rules_inference.py` | Mahmoud Ibrahim Mohamed Elbadry, Mariam Mostafa Ahmed Abdelaziz |
-| Integration Lead | `tests/`, merges, `README.md` | Moaz Farag Abdelhamid Ali |
+| Integration Lead | `__init__.py`, `tests/`, merges, `README.md` | Mohamed Mohy Ibrahim Mohamed |
 
 ---
 
-## Required Functions per Module
+## Implemented Functions per Module
 
 ### `membership.py` (Team 1)
 | Function | Description |
@@ -92,8 +103,22 @@ fuzzy_toolkit/
 
 ## Example Usage & Expected Output
 
-Once the modules above are implemented, the library should work like this (verified against the Section 6 lecture tables):
+All functions can be imported directly from `fuzzy_toolkit` or from their respective submodules.
 
+### End-to-End Quick Example
+```python
+import numpy as np
+import fuzzy_toolkit as ft
+
+x = np.linspace(0, 10, 11)
+mu_a = ft.trimf(x, 0, 5, 10)
+mu_b = ft.gaussmf(x, 6, 2)
+
+print("Support:", ft.support(mu_a, x))
+print("Union:", ft.fuzzy_union_max(mu_a, mu_b))
+```
+
+### Section 6 Lecture Verification
 ```python
 import numpy as np
 from fuzzy_toolkit import rules_inference as ri
@@ -107,7 +132,7 @@ print(R)
 ```
 
 Expected output:
-```
+```text
 [[1.  1.  1.  1. ]
  [0.2 0.8 0.8 0.2]
  [0.4 0.6 0.6 0.4]
@@ -122,41 +147,19 @@ print(B_prime)
 ```
 
 Expected output:
-```
+```text
 [0.4 0.8 0.8 0.4]
 ```
 
 ---
 
-## Workflow
+## Running Tests
 
-1. Clone the repo:
-   ```
-   git clone https://github.com/Fadyesam/fuzzy-toolkit.git
-   ```
-2. Create a branch named after your section:
-   ```
-   git checkout -b section1-membership
-   ```
-3. Work only inside your assigned file, commit with your real name/account:
-   ```
-   git commit -m "add trimf and trapmf functions"
-   ```
-4. Push your branch and open a Pull Request:
-   ```
-   git push origin section1-membership
-   ```
-5. Wait for a review/approval before it gets merged into `main`.
+From the repository root directory, run:
 
----
-
-## Grading (3 points — library component)
-
-| Criterion | Points |
-|---|---|
-| Code correctness (passes `tests/test_all.py`) | 1 |
-| Code quality (naming, docstrings, organization) | 1 |
-| Actual participation (commit history, deadline) | 1 |
+```bash
+python -m fuzzy_toolkit.tests.test_all
+```
 
 ---
 
