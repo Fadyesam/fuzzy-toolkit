@@ -83,6 +83,17 @@ fuzzy_toolkit/
 | `fuzzy_algebraic_product(mu1, mu2)` / `fuzzy_algebraic_sum(mu1, mu2)` | Algebraic operators |
 | `fuzzy_bounded_sum(mu1, mu2)` / `fuzzy_bounded_difference(mu1, mu2)` | Bounded operators |
 
+Team 4 operations accept real, finite membership values in `[0, 1]` and return
+NumPy arrays. Binary operations require inputs of the same shape. NaN, infinity,
+complex values, and values outside the range raise `ValueError`.
+
+```python
+from fuzzy_toolkit import fuzzy_union_max
+
+union = fuzzy_union_max([0.2, 0.8], [0.5, 0.6])
+print(union)  # [0.5 0.8]
+```
+
 ### `relations.py` (Team 5)
 | Function | Description |
 |---|---|
@@ -159,6 +170,14 @@ From the repository root directory, run:
 
 ```bash
 python -m fuzzy_toolkit.tests.test_all
+```
+
+To also run the operation and cross-module integration tests, install pytest and
+run the full test suite from the repository root.
+
+```bash
+python -m pip install pytest
+python -m pytest -q
 ```
 
 ---
