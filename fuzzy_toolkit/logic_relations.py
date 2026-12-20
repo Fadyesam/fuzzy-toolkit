@@ -7,6 +7,36 @@ are handled as ``numpy.ndarray``.
 import numpy as np
 
 
+def _validate_crisp(value, name="input"):
+    """Check that ``value`` is crisp: only 0, 1, True or False.
+
+    Parameters
+    ----------
+    value : scalar, list or numpy.ndarray
+        The value(s) to validate.
+    name : str
+        Argument name, used in the error message.
+
+    Returns
+    -------
+    numpy.ndarray
+        The validated value as an array.
+
+    Raises
+    ------
+    ValueError
+        If any element is not 0, 1 or a Boolean (e.g. 0.5, 2, "a", NaN).
+    """
+    arr = np.asarray(value)
+    if arr.dtype == bool:
+        return arr
+    if arr.dtype.kind in "iuf" and np.all(np.isin(arr, (0, 1))):
+        return arr
+    raise ValueError(
+        f"{name} must contain only 0, 1 or Boolean values, got: {value!r}"
+    )
+
+
 def crisp_and(p, q):
     """Classical AND of two crisp (0/1) values or arrays.
 
@@ -19,9 +49,14 @@ def crisp_and(p, q):
     -------
     numpy.ndarray
         Element-wise ``p AND q`` as integers (0/1).
+
+    Raises
+    ------
+    ValueError
+        If ``p`` or ``q`` contains anything other than 0, 1 or Boolean.
     """
-    p, q = np.asarray(p), np.asarray(q)
-    return np.logical_and(p, q).astype(int)
+    p, q = _validate_crisp(p, "p"), _validate_crisp(q, "q")
+    return np.asarray(np.logical_and(p, q), dtype=int)
 
 
 def crisp_or(p, q):
@@ -36,9 +71,14 @@ def crisp_or(p, q):
     -------
     numpy.ndarray
         Element-wise ``p OR q`` as integers (0/1).
+
+    Raises
+    ------
+    ValueError
+        If ``p`` or ``q`` contains anything other than 0, 1 or Boolean.
     """
-    p, q = np.asarray(p), np.asarray(q)
-    return np.logical_or(p, q).astype(int)
+    p, q = _validate_crisp(p, "p"), _validate_crisp(q, "q")
+    return np.asarray(np.logical_or(p, q), dtype=int)
 
 
 def crisp_not(p):
@@ -53,9 +93,14 @@ def crisp_not(p):
     -------
     numpy.ndarray
         Element-wise ``NOT p`` as integers (0/1).
+
+    Raises
+    ------
+    ValueError
+        If ``p`` contains anything other than 0, 1 or Boolean.
     """
-    p = np.asarray(p)
-    return np.logical_not(p).astype(int)
+    p = _validate_crisp(p, "p")
+    return np.asarray(np.logical_not(p), dtype=int)
 
 
 def relation_matrix(X, Y, relation_func):
@@ -111,4 +156,3 @@ def max_min_composition(R, S):
         )
     # (m, n, 1) vs (1, n, p) -> min over matching j, then max over j
     return np.max(np.minimum(R[:, :, None], S[None, :, :]), axis=1)
-
