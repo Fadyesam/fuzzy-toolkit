@@ -3,6 +3,36 @@
 import numpy as np
 
 
+def _validate_mu(mu):
+    """Validate that mu is a 1D numpy array of finite values in [0, 1]."""
+    arr = np.asarray(mu, dtype=float)
+    if arr.ndim != 1:
+        raise ValueError("mu must be a 1D array.")
+    if not np.all(np.isfinite(arr)) or np.any((arr < 0.0) | (arr > 1.0)):
+        raise ValueError("Membership values must be finite and in [0, 1].")
+    return arr
+
+
+def _validate_mu_x(mu, x):
+    """Validate mu and universe x have matching 1D shapes and finite values."""
+    mu_arr = _validate_mu(mu)
+    x_arr = np.asarray(x, dtype=float)
+    if x_arr.ndim != 1:
+        raise ValueError("x must be a 1D array.")
+    if not np.all(np.isfinite(x_arr)):
+        raise ValueError("Universe values x must be finite.")
+    if mu_arr.shape != x_arr.shape:
+        raise ValueError("mu and x must have the same shape.")
+    return mu_arr, x_arr
+
+
+def _validate_alpha(alpha):
+    """Validate that alpha is a finite scalar in [0, 1]."""
+    if not np.isscalar(alpha) or not np.isfinite(alpha) or not (0.0 <= float(alpha) <= 1.0):
+        raise ValueError("alpha must be a finite scalar in [0, 1].")
+    return float(alpha)
+
+
 def support(mu, x):
     """Find all elements in the universe with a non-zero membership degree.
 
@@ -13,9 +43,8 @@ def support(mu, x):
     Returns:
         np.ndarray: Subset of x where mu > 0.
     """
-    mu = np.asarray(mu, dtype=float)
-    x = np.asarray(x)
-    return x[mu > 0]
+    mu_arr, x_arr = _validate_mu_x(mu, x)
+    return x_arr[mu_arr > 0.0]
 
 
 def core(mu, x):
@@ -28,9 +57,8 @@ def core(mu, x):
     Returns:
         np.ndarray: Subset of x where mu is equal to 1.0.
     """
-    mu = np.asarray(mu, dtype=float)
-    x = np.asarray(x)
-    return x[np.isclose(mu, 1.0)]
+    mu_arr, x_arr = _validate_mu_x(mu, x)
+    return x_arr[np.isclose(mu_arr, 1.0)]
 
 
 def alpha_cut(mu, x, alpha):
@@ -44,9 +72,9 @@ def alpha_cut(mu, x, alpha):
     Returns:
         np.ndarray: Crisp subset of x meeting the threshold.
     """
-    mu = np.asarray(mu, dtype=float)
-    x = np.asarray(x)
-    return x[mu >= alpha]
+    mu_arr, x_arr = _validate_mu_x(mu, x)
+    alpha_val = _validate_alpha(alpha)
+    return x_arr[mu_arr >= alpha_val]
 
 
 def strong_alpha_cut(mu, x, alpha):
@@ -60,54 +88,54 @@ def strong_alpha_cut(mu, x, alpha):
     Returns:
         np.ndarray: Crisp subset of x strictly above the threshold.
     """
-    mu = np.asarray(mu, dtype=float)
-    x = np.asarray(x)
-    return x[mu > alpha]
+    mu_arr, x_arr = _validate_mu_x(mu, x)
+    alpha_val = _validate_alpha(alpha)
+    return x_arr[mu_arr > alpha_val]
 
 
 def cardinality(mu):
     """Calculate the scalar cardinality (sum of all membership degrees).
 
     Args:
-        mu (np.ndarray): Membership values.
+        mu (np.ndarray): Membership values in [0, 1].
 
     Returns:
         float: Sum of membership degrees.
     """
-    mu = np.asarray(mu, dtype=float)
-    return float(np.sum(mu))
+    mu_arr = _validate_mu(mu)
+    return float(np.sum(mu_arr))
 
 
 def relative_cardinality(mu):
     """Calculate the relative cardinality (average membership degree).
 
     Args:
-        mu (np.ndarray): Membership values.
+        mu (np.ndarray): Membership values in [0, 1].
 
     Returns:
         float: Cardinality divided by the number of elements (0.0 if empty).
     """
-    mu = np.asarray(mu, dtype=float)
-    if mu.size == 0:
+    mu_arr = _validate_mu(mu)
+    if mu_arr.size == 0:
         return 0.0
-    return float(np.sum(mu) / mu.size)
+    return float(np.sum(mu_arr) / mu_arr.size)
 
 
 def is_convex(mu):
-    """Check if the discrete fuzzy set is convex (single-peaked).
+    """Check if the discrete fuzzy set is convex (single-peaked / unimodal).
 
     Args:
         mu (np.ndarray): Membership values ordered along the universe.
 
     Returns:
-        bool: True if values rise to a peak then fall without rising again.
+        bool: True if values rise to a peak (or plateau) then fall without rising again.
     """
-    mu = np.asarray(mu, dtype=float)
-    if mu.size <= 1:
+    mu_arr = _validate_mu(mu)
+    if mu_arr.size <= 1:
         return True
-    peak = int(np.argmax(mu))
-    increasing = np.all(np.diff(mu[: peak + 1]) >= -1e-12)
-    decreasing = np.all(np.diff(mu[peak:]) <= 1e-12)
+    peak = int(np.argmax(mu_arr))
+    increasing = np.all(np.diff(mu_arr[: peak + 1]) >= -1e-12)
+    decreasing = np.all(np.diff(mu_arr[peak:]) <= 1e-12)
     return bool(increasing and decreasing)
 
 
@@ -115,26 +143,30 @@ def is_symmetric(mu, x=None):
     """Check if the fuzzy set is symmetric around its center.
 
     Args:
-        mu (np.ndarray): Membership values.
+        mu (np.ndarray): Membership values in [0, 1].
         x (np.ndarray, optional): Universe values. If omitted, symmetry is
-            checked by comparing mu with its reversed array.
+            checked by comparing mu with its reversed array. If provided,
+            every element's reflection around the universe midpoint must exist
+            in x and share the same membership value.
 
     Returns:
         bool: True if the fuzzy set is symmetric, False otherwise.
     """
-    mu = np.asarray(mu, dtype=float)
-    if mu.size <= 1:
+    if x is None:
+        mu_arr = _validate_mu(mu)
+        if mu_arr.size <= 1:
+            return True
+        return bool(np.allclose(mu_arr, mu_arr[::-1]))
+
+    mu_arr, x_arr = _validate_mu_x(mu, x)
+    if mu_arr.size <= 1:
         return True
 
-    if x is None:
-        return bool(np.allclose(mu, mu[::-1]))
-
-    x = np.asarray(x, dtype=float)
-    center = x[int(np.argmax(mu))]
-    for i, value in enumerate(x):
-        reflected = 2 * center - value
-        matches = np.where(np.isclose(x, reflected))[0]
-        if len(matches) and not np.isclose(mu[i], mu[matches[0]]):
+    center = 0.5 * (x_arr.min() + x_arr.max())
+    for i, value in enumerate(x_arr):
+        reflected = 2.0 * center - value
+        matches = np.where(np.isclose(x_arr, reflected))[0]
+        if len(matches) == 0 or not np.allclose(mu_arr[i], mu_arr[matches]):
             return False
     return True
 
@@ -143,7 +175,7 @@ def bandwidth(mu, x):
     """Calculate the discrete bandwidth as max(support) - min(support).
 
     Args:
-        mu (np.ndarray): Membership values.
+        mu (np.ndarray): Membership values in [0, 1].
         x (np.ndarray): Universe of discourse values.
 
     Returns:
