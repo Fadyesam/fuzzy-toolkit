@@ -140,36 +140,37 @@ def is_convex(mu):
 
 
 def is_symmetric(mu, x=None):
-    """Check if the fuzzy set is symmetric around its center.
+    """Check if the fuzzy set is symmetric around its peak (lecture definition).
+
+    The set is symmetric around c if mu(c - d) == mu(c + d) for every d, where
+    c is the centre of the peak (the middle of the core). A reflected point
+    that falls outside the universe counts as membership 0.
 
     Args:
         mu (np.ndarray): Membership values in [0, 1].
-        x (np.ndarray, optional): Universe values. If omitted, symmetry is
-            checked by comparing mu with its reversed array. If provided,
-            every element's reflection around the universe midpoint must exist
-            in x and share the same membership value.
+        x (np.ndarray, optional): Universe values. If omitted, the positions
+            0, 1, 2, ... are used as the universe.
 
     Returns:
-        bool: True if the fuzzy set is symmetric, False otherwise.
+        bool: True if the fuzzy set is symmetric around its peak.
     """
     if x is None:
         mu_arr = _validate_mu(mu)
-        if mu_arr.size <= 1:
-            return True
-        return bool(np.allclose(mu_arr, mu_arr[::-1]))
-
-    mu_arr, x_arr = _validate_mu_x(mu, x)
+        x_arr = np.arange(mu_arr.size, dtype=float)
+    else:
+        mu_arr, x_arr = _validate_mu_x(mu, x)
     if mu_arr.size <= 1:
         return True
 
-    center = 0.5 * (x_arr.min() + x_arr.max())
-    for i, value in enumerate(x_arr):
+    peak_pts = x_arr[np.isclose(mu_arr, mu_arr.max())]
+    center = 0.5 * (peak_pts.min() + peak_pts.max())
+    for value, degree in zip(x_arr, mu_arr):
         reflected = 2.0 * center - value
         matches = np.where(np.isclose(x_arr, reflected))[0]
-        if len(matches) == 0 or not np.allclose(mu_arr[i], mu_arr[matches]):
+        mirror = mu_arr[matches[0]] if len(matches) else 0.0
+        if not np.isclose(degree, mirror):
             return False
     return True
-
 
 def bandwidth(mu, x):
     """Calculate the discrete bandwidth as max(support) - min(support).
