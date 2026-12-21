@@ -40,7 +40,7 @@ fuzzy_toolkit/
 
 | Team | Module | Members |
 |---|---|---|
-| Team 1 | `membership.py` | Amnia Emad Hassan Abdelaziz |
+| Team 1 | `membership.py` | Omnia Emad Hassan Abdelaziz |
 | Team 2 | `logic_relations.py` | Ali Mahmoud Seddik Ahmed, Fady Melad Zarif Awad |
 | Team 3 | `set_properties.py` | Mohamed Raafat Mohamedein Mohamed |
 | Team 4 | `operations.py` | Mohamed Ali Nasary Hassan, Mohamed Mahmoud Abdelmonem Mohamed |
